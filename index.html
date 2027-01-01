@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#060620">
+  <meta name="description" content="PRISM CLASH: OVERDRIVE — a glossy neon-anime arcade puzzle-fighter. Fuse Power Gems, detonate Crash Gems, trigger Overdrive and climb the Boss Rush.">
+  <title>PRISM CLASH: OVERDRIVE</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%235ef2ff'/%3E%3Cstop offset='.5' stop-color='%23ff4fd8'/%3E%3Cstop offset='1' stop-color='%23ffd44d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='32,3 58,18 58,46 32,61 6,46 6,18' fill='url(%23g)' stroke='%23fff' stroke-width='2'/%3E%3Cpolygon points='32,12 48,22 32,32 16,22' fill='%23fff' opacity='.65'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Animated midnight energy backdrop -->
+  <div class="app-bg" aria-hidden="true">
+    <div class="bg-stars"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-blob blob-a"></div>
+    <div class="bg-blob blob-b"></div>
+    <div class="bg-blob blob-c"></div>
+    <svg class="bg-waves" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="waveA" x1="0" x2="1">
+          <stop offset="0" stop-color="#5ef2ff" stop-opacity="0"/><stop offset=".3" stop-color="#5ef2ff" stop-opacity=".55"/><stop offset=".65" stop-color="#8b6bff" stop-opacity=".6"/><stop offset="1" stop-color="#ff4fd8" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="waveB" x1="1" x2="0">
+          <stop offset="0" stop-color="#ff4fd8" stop-opacity="0"/><stop offset=".35" stop-color="#ff4fd8" stop-opacity=".5"/><stop offset=".7" stop-color="#5ef2ff" stop-opacity=".5"/><stop offset="1" stop-color="#8b6bff" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path class="wave wave-1" d="M-120 250 C 120 120, 280 360, 520 240 S 920 110, 1180 250 S 1480 360, 1640 220" fill="none" stroke="url(#waveA)" stroke-width="2"/>
+      <path class="wave wave-2" d="M-120 430 C 160 300, 360 520, 640 410 S 1060 280, 1320 430 S 1520 500, 1660 400" fill="none" stroke="url(#waveB)" stroke-width="1.5"/>
+      <path class="wave wave-3" d="M-120 600 C 160 500, 420 700, 720 590 S 1120 480, 1360 610 S 1540 680, 1680 580" fill="none" stroke="url(#waveA)" stroke-width="1.2" opacity=".55"/>
+    </svg>
+    <div class="bg-scan"></div>
+  </div>
+
+  <main class="game-shell" id="gameShell">
+    <!-- ── TOP BAR ─────────────────────────────────────── -->
+    <header class="topbar" id="topbar">
+      <div class="brand" aria-label="Prism Clash Overdrive">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 44"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5ef2ff"/><stop offset=".5" stop-color="#ff4fd8"/><stop offset="1" stop-color="#ffd44d"/></linearGradient></defs><polygon points="20,2 37,12 37,32 20,42 3,32 3,12" fill="url(#bm)" stroke="#fff" stroke-width="1.5"/><polygon points="20,9 30,15 20,21 10,15" fill="#fff" opacity=".7"/><polygon points="20,21 30,15 30,29 20,35 10,29 10,15" fill="#0a0c38" opacity=".55"/></svg>
+        </span>
+        <span class="brand-text"><strong>PRISM CLASH</strong><em>OVERDRIVE</em></span>
+      </div>
+      <div class="score-box" aria-live="off">
+        <div class="score-main"><span>SCORE</span><b id="scoreEl">000,000</b></div>
+        <div class="score-hi"><span>HI</span><b id="highEl">000,000</b></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="Mute sound" title="Sound (M)"></button>
+        <button class="icon-btn" id="padBtn" type="button" aria-label="Toggle on-screen buttons" aria-pressed="true" title="On-screen buttons"></button>
+        <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause game" title="Pause (Esc)"></button>
+      </div>
+    </header>
+
+    <!-- ── DUEL ARENA ──────────────────────────────────── -->
+    <section class="arena" id="arena" aria-label="Duel arena">
+      <div class="arena-bg" aria-hidden="true">
+        <div class="arena-halo"></div>
+        <svg class="arena-city" viewBox="0 0 420 110" preserveAspectRatio="none">
+          <g class="city-far" fill="#0c0c34">
+            <polygon points="0,110 0,66 16,66 16,52 34,52 34,72 48,72 48,40 62,40 62,10 70,10 70,40 82,40 82,62 104,62 104,48 124,48 124,70 140,70 140,30 150,30 150,18 160,18 160,30 168,30 168,76 190,76 190,56 212,56 212,44 228,44 228,66 246,66 246,34 262,34 262,12 270,12 270,34 280,34 280,70 300,70 300,54 322,54 322,24 336,24 336,58 356,58 356,42 376,42 376,68 396,68 396,50 420,50 420,110"/>
+          </g>
+          <g class="city-near" fill="#07082a" stroke="rgba(120,140,255,.22)" stroke-width=".6">
+            <polygon points="0,110 0,86 28,86 28,74 46,74 46,92 76,92 76,80 92,80 92,90 132,90 132,72 148,72 148,60 156,60 156,72 170,72 170,94 214,94 214,82 236,82 236,66 248,66 248,82 268,82 268,90 304,90 304,74 326,74 326,62 338,62 338,74 358,74 358,94 392,94 392,76 420,76 420,110"/>
+          </g>
+          <g class="city-lights" stroke="var(--boss)" stroke-width="1.1" stroke-linecap="round" opacity=".65">
+            <path d="M14 60h6M14 66h6M40 58h5M40 64h5M53 48h5M53 56h5M53 64h5M88 68h8M112 56h7M146 38h9M146 46h9M202 62h9M220 50h5M252 42h9M252 52h9M264 20h3M264 28h3M310 62h7M330 32h3M330 40h3M364 50h6M402 58h9"/>
+          </g>
+        </svg>
+        <div class="arena-floor"></div>
+        <div class="arena-speed"></div>
+      </div>
+
+      <div class="arena-hud">
+        <div class="fighter-card player-card">
+          <div class="fc-row"><span class="fc-name">NOVA-7</span><span class="fc-hp" id="playerHpText">520/520</span></div>
+          <div class="hp-track"><i class="hp-ghost" id="playerHpGhost"></i><i class="hp-fill" id="playerHpFill"></i></div>
+          <div class="super-row"><span>SUPER</span><div class="super-track"><i id="miniMeterFill"></i></div><b id="miniMeterPct">0%</b></div>
+        </div>
+        <div class="stage-chip"><span>STAGE</span><b id="stageNumEl">1/5</b><em>VS</em></div>
+        <div class="fighter-card boss-card">
+          <div class="fc-row"><span class="fc-name" id="bossNameEl">GLITCH NOVA</span><span class="fc-hp" id="bossHpText">560/560</span></div>
+          <div class="hp-track boss"><i class="hp-ghost" id="bossHpGhost"></i><i class="hp-fill" id="bossHpFill"></i></div>
+          <div class="boss-row"><span class="lock-dot"></span><span id="bossTimerEl">ATTACK IN 6</span><b id="bossTitleEl">STREET SAMURAI</b></div>
+        </div>
+      </div>
+
+      <div class="arena-stage" id="arenaStage">
+        <div class="fighter player-fighter" id="playerFighter"><svg class="fighter-svg player-svg" viewBox="0 0 156 134" aria-hidden="true">
+          <defs>
+            <linearGradient id="pSuit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6fcff"/><stop offset=".45" stop-color="#93e9ff"/><stop offset="1" stop-color="#2b62ff"/></linearGradient>
+            <linearGradient id="pDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#243a8a"/><stop offset="1" stop-color="#0a1238"/></linearGradient>
+            <linearGradient id="pBlade" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#5ef2ff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient>
+            <linearGradient id="pHair" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7cecff"/><stop offset=".5" stop-color="#e9fbff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+            <linearGradient id="pScarf" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4fd8"/><stop offset=".55" stop-color="#9b5cff"/><stop offset="1" stop-color="#2fe6ff"/></linearGradient>
+            <linearGradient id="pSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9dc"/><stop offset="1" stop-color="#ffbfa8"/></linearGradient>
+            <radialGradient id="pCore" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".42" stop-color="#ff8cf3"/><stop offset="1" stop-color="#5ef2ff"/></radialGradient>
+            <filter id="glowCyan" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <filter id="glowPink" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <ellipse cx="80" cy="124" rx="48" ry="6.5" fill="#45eaff" opacity=".22"/>
+          <g class="p-aura"><ellipse cx="80" cy="124" rx="46" ry="7.5" fill="none" stroke="#5ef2ff" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="11 5"/></g>
+          <g class="p-rig">
+            <g class="p-scarf-wrap">
+              <path d="M54 55 C32 50 13 59 0 84 C17 75 31 75 46 69 Z" fill="url(#pScarf)"/>
+              <path d="M50 59 C33 59 21 69 9 95 C25 84 37 79 52 73 Z" fill="url(#pScarf)" opacity=".8"/>
+              <path d="M43 62 C30 66 24 76 19 90" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/>
+            </g>
+            <path d="M61 56 L42 69 L47 83 L61 75 Z" fill="url(#pDark)" stroke="#061033" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M64 84 L50 100 L37 111 L44 121 L63 109 L73 94 Z" fill="url(#pDark)" stroke="#061033" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M37 111 L27 115 L31 122 L46 121 Z" fill="#e5f9ff" stroke="#061033" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M56 94 L46 106" stroke="#58ecff" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M77 86 L92 96 L103 112 L115 116 L113 125 L97 123 L83 107 L68 97 Z" fill="url(#pSuit)" stroke="#061033" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M86 96 L99 110" stroke="#2a72ff" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M103 112 L95 120" stroke="#2a72ff" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M56 54 L81 48 L96 58 L92 84 L83 94 L62 92 L50 77 Z" fill="url(#pSuit)" stroke="#061033" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M62 60 L79 56 L85 68 L81 87 L66 87 L58 75 Z" fill="url(#pDark)" opacity=".94"/>
+            <path d="M56 54 L50 43 L67 39 L75 49 Z" fill="#e7fbff" stroke="#061033" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M89 51 L99 45 L107 53 L99 62 Z" fill="#9bedff" stroke="#061033" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="72" cy="69" r="7.5" fill="url(#pCore)" filter="url(#glowPink)"/>
+            <circle cx="72" cy="69" r="2.8" fill="#fff"/>
+            <path d="M59 80 L66 89 L82 91" fill="none" stroke="#ff4fd8" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M86 55 L102 61 L114 54" fill="none" stroke="#061033" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M86 55 L102 61 L114 54" fill="none" stroke="url(#pSuit)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="108" y="49" width="11" height="10" rx="2.5" fill="#0d1b4f" stroke="#5ef2ff" stroke-width="1.5" transform="rotate(-34 113 54)"/>
+            <path d="M113 52 L150 20 L155 26 L121 62 Z" fill="url(#pBlade)" filter="url(#glowCyan)" stroke="#ffffff" stroke-width="1" stroke-linejoin="round"/>
+            <path d="M120 52 L147 26" stroke="#fff" stroke-width="2.3" stroke-linecap="round" opacity=".9"/>
+            <path d="M66 43 L66 51 L83 51 L83 42 Z" fill="url(#pSkin)" stroke="#061033" stroke-width="1.8"/>
+            <path d="M55 39 L38 31 L51 28 L42 14 L60 22 L62 6 L72 20 L83 5 L86 21 L100 11 L96 26 L109 25 L98 36 L99 45 L82 36 L66 42 Z" fill="url(#pHair)" stroke="#061033" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M64 34 L93 31 L94 43 L85 51 L69 49 L61 41 Z" fill="url(#pSkin)" stroke="#061033" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M68 35 L95 32 L94 39 L71 42 Z" fill="#0a1b56" stroke="#061033" stroke-width="1.6"/>
+            <path d="M71 36.4 L92 34 L91.5 38.3 L73 40.4 Z" fill="#5ef2ff" filter="url(#glowCyan)"/>
+            <path d="M74 39.4 L80 38.8" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>
+            <path d="M76 46 L84 45.4" stroke="#b45862" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M62 31 L54 21 L65 25 L66 15 L73 24 L83 12 L85 25 L95 19 L92 30 L83 27 L72 31 L66 38 Z" fill="url(#pHair)" stroke="#061033" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="60" cy="40" r="4.2" fill="#0d1b4f" stroke="#5ef2ff" stroke-width="1.5"/>
+            <path d="M58 42 Q51 47 56 54" fill="none" stroke="#ff4fd8" stroke-width="1.9" stroke-linecap="round"/>
+            <circle cx="122" cy="47" r="1.6" fill="#fff" filter="url(#glowCyan)"/>
+          </g>
+        </svg></div>
+        <div class="fighter boss-fighter" id="bossFighter"><svg class="fighter-svg boss-svg" viewBox="0 0 156 138" aria-hidden="true">
+          <defs>
+            <linearGradient id="bArmor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34235f"/><stop offset=".55" stop-color="#17123e"/><stop offset="1" stop-color="#080a24"/></linearGradient>
+            <linearGradient id="bPlate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b3a7c"/><stop offset="1" stop-color="#191640"/></linearGradient>
+            <linearGradient id="bCape" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4fd8"/><stop offset=".45" stop-color="#7c3fff"/><stop offset="1" stop-color="#1b0b45"/></linearGradient>
+            <radialGradient id="bOrb" cx=".38" cy=".34" r=".72"><stop offset="0" stop-color="#fff"/><stop offset=".32" stop-color="var(--boss2)"/><stop offset=".72" stop-color="var(--boss)"/><stop offset="1" stop-color="#2a0a4d"/></radialGradient>
+            <radialGradient id="bCore" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="var(--boss2)"/><stop offset="1" stop-color="var(--boss)"/></radialGradient>
+            <linearGradient id="bHorn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#241546"/><stop offset=".55" stop-color="var(--boss)"/><stop offset="1" stop-color="var(--boss2)"/></linearGradient>
+            <filter id="glowBoss" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <filter id="glowBossBig" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <ellipse cx="82" cy="128" rx="54" ry="6.5" fill="var(--boss)" opacity=".24"/>
+          <g class="b-aura"><ellipse cx="82" cy="128" rx="52" ry="7.5" fill="none" stroke="var(--boss)" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="14 6"/></g>
+          <g class="b-rig">
+            <g class="b-cape-wrap">
+              <path d="M98 46 C126 38 145 58 155 94 C137 83 120 83 103 77 Z" fill="url(#bCape)" opacity=".92"/>
+              <path d="M108 54 C127 55 140 70 149 88" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.2" stroke-linecap="round"/>
+            </g>
+            <path d="M90 87 L107 97 L114 114 L130 118 L129 128 L104 127 L93 108 L79 98 Z" fill="url(#bArmor)" stroke="#05061c" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M103 106 L112 118" stroke="var(--boss)" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
+            <path d="M67 88 L48 102 L40 117 L23 120 L24 129 L48 128 L64 111 L81 98 Z" fill="url(#bArmor)" stroke="#05061c" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M43 105 L56 95 L63 103 L48 113 Z" fill="url(#bPlate)" stroke="#05061c" stroke-width="2"/>
+            <path d="M53 108 L44 119" stroke="var(--boss)" stroke-width="2.3" stroke-linecap="round" opacity=".85"/>
+            <path d="M24 129 L22 122 L34 119 L48 118 L49 128 Z" fill="var(--boss)" stroke="#05061c" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M55 55 L83 46 L106 57 L102 87 L87 98 L62 96 L45 79 Z" fill="url(#bArmor)" stroke="#05061c" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M56 57 L82 50 L98 59 L88 75 L64 73 L51 67 Z" fill="url(#bPlate)" stroke="#05061c" stroke-width="2"/>
+            <path d="M62 82 L84 81 L95 88 L87 96 L66 94 Z" fill="url(#bPlate)" opacity=".85"/>
+            <path d="M59 63 L66 80 M103 64 L98 84" stroke="var(--boss)" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>
+            <path d="M72 68 L82 59 L92 68 L82 79 Z" fill="var(--boss)" opacity=".55" filter="url(#glowBoss)"/>
+            <circle cx="82" cy="69" r="5.2" fill="url(#bCore)"/>
+            <path d="M96 52 L110 40 L120 51 L111 64 L100 61 Z" fill="url(#bPlate)" stroke="#05061c" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M108 44 L120 31 L116 48 Z" fill="var(--boss)" stroke="#05061c" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M98 54 L107 48 L111 53 L103 60 Z" fill="var(--boss)" opacity=".8"/>
+            <path d="M57 57 L37 66 L25 59" fill="none" stroke="#05061c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M57 57 L37 66 L25 59" fill="none" stroke="url(#bPlate)" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M43 62 L37 65 L32 62" fill="none" stroke="var(--boss)" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M28 50 L12 43 L19 56 Z" fill="url(#bPlate)" stroke="#05061c" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M24 64 L8 67 L18 74 Z" fill="url(#bPlate)" stroke="#05061c" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="13" cy="57" r="11" fill="url(#bOrb)" filter="url(#glowBossBig)" class="b-orb"/>
+            <circle cx="10" cy="53" r="3" fill="#fff" opacity=".85"/>
+            <path d="M65 43 L65 51 L84 51 L84 42 Z" fill="#191640" stroke="#05061c" stroke-width="2"/>
+            <path d="M62 29 C48 25 39 14 34 2 C47 9 59 15 71 22 Z" fill="url(#bHorn)" stroke="#05061c" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M88 23 C100 15 110 7 118 -1 C115 12 108 25 98 33 Z" fill="url(#bHorn)" stroke="#05061c" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M57 31 L78 19 L99 28 L99 45 L87 51 L66 50 L55 43 Z" fill="url(#bArmor)" stroke="#05061c" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M62 27 L80 21 L94 27 L83 32 L68 34 Z" fill="url(#bPlate)" stroke="#05061c" stroke-width="1.8"/>
+            <path d="M56 36 L88 33 L86 42 L61 44 Z" fill="#140b2c" stroke="#05061c" stroke-width="1.6"/>
+            <path d="M59 37.2 L85 34.8 L84 40.2 L62 42.4 Z" fill="var(--boss)" filter="url(#glowBoss)"/>
+            <path d="M63 39.8 L75 38.6" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".9"/>
+            <path d="M62 44 L87 43 L84 51 L77 55 L72 50 L66 52 Z" fill="url(#bPlate)" stroke="#05061c" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M67 44 L69 51 L72 49 Z M78 44 L79 51 L82 45 Z" fill="var(--boss2)" opacity=".85"/>
+            <path d="M76 24 L82 18 L88 24 L82 30 Z" fill="var(--boss2)" filter="url(#glowBoss)"/>
+            <circle cx="8" cy="47" r="1.4" fill="var(--boss2)" filter="url(#glowBoss)"/>
+            <circle cx="21" cy="72" r="1.2" fill="#fff" opacity=".8"/>
+          </g>
+        </svg></div>
+        <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+        <div class="arena-callout" id="arenaCallout" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- ── PUZZLE BOARD ────────────────────────────────── -->
+    <section class="board-area" id="boardArea" aria-label="Puzzle board">
+      <div class="board-frame" id="boardFrame">
+        <canvas id="board" aria-label="6 by 12 gem puzzle grid"></canvas>
+        <div class="board-corner tl"></div><div class="board-corner tr"></div>
+        <div class="board-corner bl"></div><div class="board-corner br"></div>
+        <div class="perk-dock" id="perkDock" aria-label="Active perks"></div>
+        <div class="danger-veil" id="dangerVeil"></div>
+      </div>
+    </section>
+
+    <!-- ── CONTROLS ────────────────────────────────────── -->
+    <section class="controls" id="controls" aria-label="Controls">
+      <button class="overdrive-btn" id="overdriveBtn" type="button" disabled>
+        <span class="od-shot" aria-hidden="true">✦</span>
+        <span class="od-label">OVERDRIVE</span>
+        <span class="od-status" id="odStatus">CHARGE 0%</span>
+        <span class="od-shine" aria-hidden="true"></span>
+      </button>
+      <div class="gamepad" id="gamepad">
+        <button class="pad-btn" id="btnLeft" type="button" aria-label="Move left"><span class="pad-ico">◀</span><span class="pad-txt">LEFT</span></button>
+        <button class="pad-btn" id="btnRight" type="button" aria-label="Move right"><span class="pad-ico">▶</span><span class="pad-txt">RIGHT</span></button>
+        <button class="pad-btn rotate" id="btnRotate" type="button" aria-label="Rotate gem pair"><span class="pad-ico">↻</span><span class="pad-txt">ROTATE</span></button>
+        <button class="pad-btn" id="btnDown" type="button" aria-label="Soft drop"><span class="pad-ico">▼</span><span class="pad-txt">SOFT</span></button>
+        <button class="pad-btn drop" id="btnDrop" type="button" aria-label="Hard drop"><span class="pad-ico">⇓</span><span class="pad-txt">DROP</span></button>
+      </div>
+    </section>
+
+    <!-- Floating transition banners -->
+    <div class="stage-banner" id="stageBanner" aria-hidden="true"><span class="sb-kicker">NOW ENTERING</span><strong class="sb-title">STAGE 1</strong><em class="sb-name">GLITCH NOVA</em></div>
+    <div class="od-banner" id="odBanner" aria-hidden="true"><small>SUPER ART</small><strong>OVERDRIVE</strong><span>PRISM OBLITERATION</span></div>
+
+    <!-- ── TITLE SCREEN ────────────────────────────────── -->
+    <section class="overlay title-overlay" id="titleOverlay" aria-label="Title screen">
+      <div class="title-content">
+        <div class="title-kicker"><span>CYBER ARCADE</span><i></i><span>BOSS RUSH</span></div>
+        <h1 class="logo" aria-label="Prism Clash Overdrive">
+          <span class="logo-prism" data-text="PRISM">PRISM</span>
+          <span class="logo-clash" data-text="CLASH">CLASH</span>
+          <span class="logo-od">OVERDRIVE</span>
+        </h1>
+        <p class="tagline">MATCH <i>◆</i> FUSE <i>◆</i> SHATTER <i>◆</i> ASCEND</p>
+        <div class="title-gems" aria-hidden="true"><i class="tg ruby"></i><i class="tg sapphire"></i><i class="tg emerald"></i><i class="tg topaz"></i><i class="tg orb"></i><i class="tg counter">3</i></div>
+        <button class="cta-btn" id="startBtn" type="button"><span class="cta-main">START CLASH</span><span class="cta-sub">TAP TO ENTER THE ARENA</span><i class="cta-shine"></i></button>
+        <div class="title-meta"><span>HI-SCORE <b id="titleHigh">000,000</b></span><span>BEST STAGE <b id="titleBest">1 / 5</b></span></div>
+        <div class="title-hints"><span><i>↔</i> SWIPE MOVE</span><span><i>◉</i> TAP ROTATE</span><span><i>⇣</i> FLICK DROP</span></div>
+        <button class="text-btn" id="titleHelpBtn" type="button">HOW TO PLAY &amp; PERKS</button>
+      </div>
+    </section>
+
+    <!-- ── PERK DRAFT ──────────────────────────────────── -->
+    <section class="overlay perk-overlay hidden" id="perkOverlay" role="dialog" aria-modal="true" aria-labelledby="perkTitle">
+      <div class="perk-panel">
+        <div class="eyebrow" id="perkEyebrow">BOSS BREAKER // STAGE 1 CLEAR</div>
+        <h2 id="perkTitle">CHOOSE YOUR <em>UPGRADE</em></h2>
+        <p class="perk-sub">Banked for the rest of this run. Pick one.</p>
+        <div class="perk-cards" id="perkCards"></div>
+        <div class="perk-next">NEXT RIVAL <b id="nextBossName">HEX VIPER</b></div>
+      </div>
+    </section>
+
+    <!-- ── END SCREEN ──────────────────────────────────── -->
+    <section class="overlay end-overlay hidden" id="endOverlay" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+      <div class="end-panel">
+        <div class="end-burst" aria-hidden="true"></div>
+        <div class="eyebrow" id="endEyebrow">CONNECTION LOST</div>
+        <h2 id="endTitle">SYSTEM BREAK</h2>
+        <p class="end-sub" id="endSub">GLITCH NOVA broke your guard.</p>
+        <div class="record-badge hidden" id="recordBadge">★ NEW HIGH SCORE ★</div>
+        <div class="end-score"><span>FINAL SCORE</span><b id="endScore">0</b><small>HI-SCORE <i id="endHigh">0</i></small></div>
+        <div class="end-stats">
+          <div><span>BOSSES DOWN</span><b id="endBosses">0 / 5</b></div>
+          <div><span>MAX CHAIN</span><b id="endChain">x1</b></div>
+          <div><span>STAGE</span><b id="endStage">1 / 5</b></div>
+          <div><span>PERKS</span><b id="endPerks">0</b></div>
+        </div>
+        <button class="cta-btn" id="playAgainBtn" type="button"><span class="cta-main">PLAY AGAIN</span><span class="cta-sub">INSTANT REMATCH // FRESH RUN</span><i class="cta-shine"></i></button>
+        <button class="text-btn" id="endTitleBtn" type="button">BACK TO TITLE</button>
+      </div>
+    </section>
+
+    <!-- ── PAUSE ───────────────────────────────────────── -->
+    <section class="overlay pause-overlay hidden" id="pauseOverlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <div class="pause-panel">
+        <div class="eyebrow">SYSTEM HOLD</div>
+        <h2 id="pauseTitle">PAUSED</h2>
+        <div class="pause-stack">
+          <button class="menu-btn primary" id="resumeBtn" type="button">RESUME CLASH</button>
+          <button class="menu-btn" id="pauseHelpBtn" type="button">HOW TO PLAY</button>
+          <button class="menu-btn" id="restartBtn" type="button">RESTART RUN</button>
+          <button class="menu-btn danger" id="quitBtn" type="button">QUIT TO TITLE</button>
+        </div>
+        <p class="pause-tip">TIP: Hard-drop pieces next to Crash Orbs to set up multi-step chains.</p>
+      </div>
+    </section>
+
+    <!-- ── HOW TO PLAY ─────────────────────────────────── -->
+    <section class="overlay help-overlay hidden" id="helpOverlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="help-panel">
+        <button class="help-close" id="helpCloseBtn" type="button" aria-label="Close how to play">✕</button>
+        <div class="eyebrow">FIELD MANUAL</div>
+        <h2 id="helpTitle">HOW TO <em>CLASH</em></h2>
+        <div class="help-scroll">
+          <h3><i>01</i> GEM CODEX</h3>
+          <div class="help-grid">
+            <div class="help-item"><span class="mini-gem ruby"></span><p><b>NORMAL GEMS</b> Build 2×2 or larger rectangles of one color to fuse a pulsing <strong>POWER GEM</strong> worth 3× damage.</p></div>
+            <div class="help-item"><span class="mini-orb"></span><p><b>CRASH GEMS</b> Glowing orbs. Touch one to any Normal/Power Gem of the same color to detonate the whole connected cluster.</p></div>
+            <div class="help-item"><span class="mini-counter">3</span><p><b>COUNTER GEMS</b> The boss locks these onto your grid. They count down each turn (3→2→1→gem) or shatter when an adjacent cluster explodes.</p></div>
+            <div class="help-item"><span class="mini-gem rainbow"></span><p><b>PRISM WILDCARD</b> With Prism Wildcard, every 10th gem is a rainbow orb that detonates against any color.</p></div>
+          </div>
+          <h3><i>02</i> MOBILE CONTROLS</h3>
+          <ul class="help-list">
+            <li><b>Swipe ← →</b> slide the falling pair sideways.</li>
+            <li><b>Tap</b> the board to rotate the pair.</li>
+            <li><b>Swipe ↓</b> soft-drop faster. <b>Quick-flick ↓</b> for an instant hard-drop.</li>
+            <li><b>Precision pad</b> below the board (toggle it with the ▦ button). Keyboard: arrows, Z/X rotate, Space drop, O Overdrive, Esc pause.</li>
+          </ul>
+          <h3><i>03</i> COMBOS &amp; OVERDRIVE</h3>
+          <ul class="help-list">
+            <li>Cascading clears build <b>CHAIN ×2, ×3, MEGA!</b> multipliers. Every combo sends NOVA-7 dashing in to strike the boss.</li>
+            <li>Clears charge the <b>SUPER METER</b>. At 100%, hit <b>OVERDRIVE</b>: shatter every Counter Gem, convert one random color into Crash Gems and detonate them.</li>
+            <li>When a boss falls, draft <b>1 of 3 roguelite perks</b> before the next rival. Defeat all five to clear Boss Rush.</li>
+          </ul>
+        </div>
+        <button class="menu-btn primary" id="helpDoneBtn" type="button">GOT IT</button>
+      </div>
+    </section>
+  </main>
+  <div class="rotate-hint" aria-hidden="true">↻ Rotate to portrait for the full arcade experience</div>
+  <script src="game.js" defer></script>
+</body>
+</html>
