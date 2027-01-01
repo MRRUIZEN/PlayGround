@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#05060f">
+  <meta name="description" content="NEON PARRY: OVERDRIVE — a fast-paced neon cyberpunk arcade roguelite. No guns. Just reflexes. Deflect bullets, stack upgrades, chase the high score.">
+  <title>NEON PARRY: OVERDRIVE</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2305060f'/%3E%3Cpath d='M32 7 55 32 32 57 9 32Z' fill='none' stroke='%235ef2ff' stroke-width='4'/%3E%3Cpath d='M32 20 42 32 32 44 22 32Z' fill='%23ffd84a'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/rajdhani-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Ambient desktop backdrop -->
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-glow glow-a"></div>
+    <div class="ambient-glow glow-b"></div>
+    <div class="ambient-sun"></div>
+    <div class="ambient-grid"></div>
+    <div class="ambient-city"></div>
+    <div class="ambient-ring ring-a"></div>
+    <div class="ambient-ring ring-b"></div>
+    <div class="ambient-vignette"></div>
+  </div>
+
+  <!-- Desktop left panel -->
+  <aside class="side-panel side-left" aria-hidden="true">
+    <div class="side-index"><span>NP//OD</span><i></i><span>SECTOR 2099</span></div>
+    <div class="side-logo">
+      <span class="sl-neon">NEON</span>
+      <strong class="sl-parry">PARRY</strong>
+      <span class="sl-over">OVERDRIVE</span>
+    </div>
+    <p class="side-lede">No guns. No mercy. Turn every bullet into a <em>golden laser</em>.</p>
+    <div class="side-rule"></div>
+    <div class="side-steps">
+      <div class="side-step"><span>01</span><div><b>DRAG</b><em>Glide through the grid</em></div></div>
+      <div class="side-step"><span>02</span><div><b>FLICK / TAP</b><em>Dash through incoming fire</em></div></div>
+      <div class="side-step"><span>03</span><div><b>PARRY</b><em>Send it back at ×3 speed</em></div></div>
+    </div>
+    <div class="side-keys">
+      <span><kbd>WASD</kbd> MOVE</span><span><kbd>SPACE</kbd> DASH</span><span><kbd>ESC</kbd> PAUSE</span>
+    </div>
+    <div class="side-stamp">
+      <span>NO WEAPONS</span><i></i><span>JUST REFLEXES</span>
+    </div>
+  </aside>
+
+  <!-- Desktop right panel -->
+  <aside class="side-panel side-right" aria-hidden="true">
+    <div class="side-label"><span>//</span> AUGMENT PROTOCOL</div>
+    <div class="side-up-list">
+      <div class="side-up" style="--c:69,243,255"><i></i><div><b>SPLITTER</b><em>Deflected shots burst into homing shards</em></div></div>
+      <div class="side-up" style="--c:255,79,216"><i></i><div><b>EMP DASH</b><em>Shockwave vaporizes nearby bullets</em></div></div>
+      <div class="side-up" style="--c:125,255,178"><i></i><div><b>CHRONO REFLEX</b><em>Extend the slow-motion window</em></div></div>
+      <div class="side-up" style="--c:255,77,109"><i></i><div><b>VAMPIRIC SHIELD</b><em>Combo streaks restore shield points</em></div></div>
+      <div class="side-up" style="--c:255,190,59"><i></i><div><b>OVERDRIVE NOVA</b><em>Full combo meter clears the screen</em></div></div>
+    </div>
+    <div class="side-rule"></div>
+    <div class="side-quote">“THE BEST DEFENSE IS A BULLET<br>WITH A NEW OWNER.”</div>
+    <div class="side-pulse">
+      <div class="sp-head"><span>NEON DISTRICT // NIGHT SHIFT</span><span class="sp-live">LIVE</span></div>
+      <div class="sp-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="sp-foot"><span>THREAT</span><b>RISING</b><span>25s UPGRADE CYCLE</span></div>
+    </div>
+  </aside>
+
+  <!-- Portrait game cabinet -->
+  <main id="cabinet" class="cabinet">
+    <canvas id="gameCanvas" aria-label="Neon Parry arena"></canvas>
+    <div class="stage-vignette" aria-hidden="true"></div>
+    <div class="scanlines" aria-hidden="true"></div>
+    <div id="slowmoFx" class="slowmo-fx" aria-hidden="true"></div>
+
+    <!-- HUD -->
+    <div id="hud" class="hud hud-hidden">
+      <div class="hud-top">
+        <div class="score-stat">
+          <span class="stat-label">SCORE</span>
+          <span id="scoreValue" class="stat-value">000,000</span>
+        </div>
+        <div class="wave-stat">
+          <div class="wave-chip"><span class="wave-dot"></span><span id="waveValue">WAVE 01</span></div>
+          <div class="upgrade-timer">
+            <span class="ut-label">UPGRADE</span>
+            <span class="ut-track"><i id="upgradeFill"></i></span>
+            <span id="upgradeSecs">25s</span>
+          </div>
+        </div>
+        <div class="right-stat">
+          <div class="hud-actions">
+            <button id="soundBtn" class="icon-btn" type="button" aria-label="Mute sound" title="Toggle sound">
+              <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.2 5.8a8.5 8.5 0 0 1 0 12.4"/></svg>
+              <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="m16.5 9.5 5 5m0-5-5 5"/></svg>
+            </button>
+            <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pause game" title="Pause">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            </button>
+          </div>
+          <div class="best-stat"><span class="stat-label">BEST</span><span id="bestValue" class="best-value">000,000</span></div>
+        </div>
+      </div>
+      <div class="hud-bottom">
+        <div id="comboBox" class="combo-box">
+          <span class="combo-mult">×<span id="comboValue">1</span></span>
+          <div class="combo-meta">
+            <span class="combo-label">COMBO</span>
+            <span class="combo-track"><i id="comboFill"></i></span>
+          </div>
+        </div>
+        <div id="odBox" class="od-box">
+          <div class="od-head"><span>OVERDRIVE</span><span id="odState">NOVA OFFLINE</span></div>
+          <div id="odBar" class="od-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="shield-box">
+          <span class="shield-label">SHIELD</span>
+          <div id="shieldPips" class="shield-pips"><i class="pip filled"></i><i class="pip locked"></i><i class="pip locked"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="waveBanner" class="wave-banner" aria-live="polite"></div>
+    <div id="arenaHint" class="arena-hint hidden">DRAG TO MOVE <span>·</span> <b>FLICK</b> TO PARRY DASH</div>
+
+    <!-- TITLE -->
+    <section id="titleScreen" class="overlay title-screen" aria-label="Title screen">
+      <div class="title-inner">
+        <div class="title-kicker"><span class="tk-line"></span><span>ARCADE ROGUELITE</span><i></i><span>BUILD 2.099</span><span class="tk-line"></span></div>
+        <div class="title-lockup">
+          <div class="title-neon"><span></span>NEON<span></span></div>
+          <h1 class="title-parry" aria-label="Parry"><span data-text="PARRY">PARRY</span></h1>
+          <div class="title-overdrive"><i></i><span class="od-word" data-text="OVERDRIVE">OVERDRIVE</span><i></i></div>
+        </div>
+        <p class="title-tagline">NO WEAPONS <span>//</span> JUST REFLEXES</p>
+        <div class="title-how">
+          <div class="how-item">
+            <div class="how-glyph g-drag"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h26M7 20l5-5m-5 5 5 5M33 20l-5-5m5 5-5 5"/><path d="M20 13l5 7-5 7-5-7 5-7z" fill="rgba(69,243,255,.2)"/></svg></div>
+            <b>DRAG</b><span>anywhere to move</span>
+          </div>
+          <div class="how-chev">›</div>
+          <div class="how-item">
+            <div class="how-glyph g-dash"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 9l9 11-9 11M21 9l9 11-9 11" opacity=".95"/><path d="M4 20h5" opacity=".5"/></svg></div>
+            <b>TAP / FLICK</b><span>to parry dash</span>
+          </div>
+          <div class="how-chev">›</div>
+          <div class="how-item">
+            <div class="how-glyph g-deflect"><svg viewBox="0 0 40 40" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 32 20 21" stroke="#ff4d7d"/><path d="M20 21 35 7" stroke="#ffd24a"/><path d="m35 7-7 1m7-1-1 7" stroke="#ffd24a"/><path d="M20 12l7 9-7 9-7-9 7-9z" stroke="#5ef2ff" fill="rgba(69,243,255,.16)"/></svg></div>
+            <b>DEFLECT</b><span>bullets back ×3</span>
+          </div>
+        </div>
+        <div class="title-action">
+          <button id="startBtn" class="btn btn-gold btn-xl" type="button"><span>START GAME</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+          <div class="title-best"><span>HIGH SCORE</span><b id="titleHigh">000,000</b></div>
+        </div>
+        <div class="title-foot"><span class="live-dot"></span> TOUCH OPTIMIZED <span>·</span> KEYBOARD READY <span>·</span> SOUND ON</div>
+      </div>
+      <div class="title-corner tc-tl"></div><div class="title-corner tc-tr"></div><div class="title-corner tc-bl"></div><div class="title-corner tc-br"></div>
+    </section>
+
+    <!-- UPGRADE -->
+    <section id="upgradeScreen" class="overlay upgrade-screen hidden" aria-label="Choose an upgrade">
+      <div class="upgrade-inner">
+        <div class="up-kicker"><span></span>TIME DILATION<span></span></div>
+        <h2 class="up-title">CHOOSE <em>UPGRADE</em></h2>
+        <div id="upgradeSub" class="up-sub">INSTALL 1 OF 3</div>
+        <div id="upgradeCards" class="up-cards"></div>
+        <div class="up-foot"><span class="up-foot-tap">TAP A CARD TO INSTALL</span><span class="up-foot-keys"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span></div>
+      </div>
+    </section>
+
+    <!-- PAUSE -->
+    <section id="pauseScreen" class="overlay pause-screen hidden" aria-label="Game paused">
+      <div class="pause-inner">
+        <div class="up-kicker"><span></span>SIMULATION HALTED<span></span></div>
+        <h2 class="pause-title">PAUSED</h2>
+        <p class="pause-sub">Take a breath. The grid will wait.</p>
+        <div class="pause-actions">
+          <button id="resumeBtn" class="btn btn-gold" type="button"><span>RESUME</span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+          <button id="restartBtn" class="btn btn-ghost" type="button">RESTART RUN</button>
+          <button id="quitBtn" class="btn btn-ghost btn-quiet" type="button">QUIT TO TITLE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME OVER -->
+    <section id="gameoverScreen" class="overlay gameover-screen hidden" aria-label="Game over">
+      <div class="gameover-inner">
+        <div class="go-kicker"><span class="go-alert"></span> SIGNAL LOST <span class="go-slash">//</span> RUN TERMINATED</div>
+        <h2 class="go-title" data-text="GAME OVER">GAME OVER</h2>
+        <div class="go-score-wrap">
+          <span class="go-score-label">FINAL SCORE</span>
+          <div id="finalScore" class="go-score">000,000</div>
+          <div id="newBestBadge" class="new-best hidden">★ NEW HIGH SCORE ★</div>
+        </div>
+        <div class="go-bestline"><span>HIGH SCORE</span><b id="goBest">000,000</b></div>
+        <div class="go-stats">
+          <div class="go-stat"><span>WAVE</span><b id="goWave">01</b></div>
+          <div class="go-stat"><span>MAX COMBO</span><b id="goCombo">×1</b></div>
+          <div class="go-stat"><span>PARRIES</span><b id="goParries">0</b></div>
+          <div class="go-stat"><span>SURVIVED</span><b id="goTime">00:00</b></div>
+        </div>
+        <div id="goLoadout" class="go-loadout"></div>
+        <div class="go-actions">
+          <button id="againBtn" class="btn btn-gold btn-xl" type="button"><span>PLAY AGAIN</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button>
+          <button id="menuBtn" class="btn btn-ghost btn-small" type="button">MAIN MENU</button>
+        </div>
+        <div class="go-foot">TIP: FLICK THROUGH THE BULLET — NOT AWAY FROM IT</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
